@@ -2,20 +2,22 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import { Fish, Search, Bookmark, Check } from "lucide-react";
-import { SPECIES_LIST, type HabitatType } from "@/data/species";
+import { Fish, Search, Bookmark, Check, SlidersHorizontal } from "lucide-react";
+import { type HabitatType } from "@/data/species";
 import { FishIllustration } from "@/components/fish-illustration";
 import { VerificationBadge } from "@/components/verification-badge";
 import { usePlanner } from "@/components/planner-provider";
+import { useSiteConfig } from "@/components/site-config-provider";
 
 export default function SpeciesPage() {
+  const { config } = useSiteConfig();
   const [query, setQuery] = useState("");
   const [habitat, setHabitat] = useState<HabitatType | "All">("All");
   const { savedSpecies, toggleSpecies } = usePlanner();
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return SPECIES_LIST.filter(
+    return config.species.filter(
       (sp) =>
         (habitat === "All" || sp.habitat === habitat) &&
         (!q ||
@@ -23,20 +25,28 @@ export default function SpeciesPage() {
           sp.scientificName.toLowerCase().includes(q) ||
           sp.localNames.toLowerCase().includes(q))
     );
-  }, [query, habitat]);
+  }, [config.species, query, habitat]);
 
   return (
     <div className="bg-white">
-      <section className="bg-[#061426] py-14 text-white">
+      <section className="py-14 text-white" style={{ backgroundColor: "var(--navy-950)" }}>
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#E8DCC8]">
-            <Fish className="h-4 w-4" /> Marine &amp; Freshwater Encyclopedia
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#E8DCC8]">
+              <Fish className="h-4 w-4" /> Marine &amp; Freshwater Encyclopedia
+            </div>
+            <Link
+              href="/admin?tab=species"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-[#E8DCC8] hover:bg-white/20"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" /> Edit Fish Species Data
+            </Link>
           </div>
           <h1 className="mt-2 font-serif text-4xl font-bold sm:text-5xl">
             Fish Species of Tunisia
           </h1>
           <p className="mt-3 max-w-3xl text-base text-slate-300">
-            Visual identification, scientific taxonomy, habitat, feeding habits, angling techniques, IUCN status, and Tunisia legal minimum sizes across 18 key species.
+            Visual identification, scientific taxonomy, habitat, feeding habits, angling techniques, IUCN status, and Tunisia legal minimum sizes across {config.species.length} key species.
           </p>
         </div>
       </section>

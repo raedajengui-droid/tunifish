@@ -1,36 +1,43 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { Scale, ExternalLink, AlertTriangle, CheckCircle2 } from "lucide-react";
-import {
-  LAST_REGULATORY_AUDIT,
-  MINIMUM_SIZE_RULES,
-  OFFICIAL_CITATIONS,
-  REGULATION_RULES,
-} from "@/data/regulations";
+import Link from "next/link";
+import { Scale, ExternalLink, AlertTriangle, CheckCircle2, SlidersHorizontal } from "lucide-react";
+import { LAST_REGULATORY_AUDIT } from "@/data/regulations";
 import { VerificationBadge } from "@/components/verification-badge";
+import { useSiteConfig } from "@/components/site-config-provider";
 
 export default function RegulationsPage() {
+  const { config } = useSiteConfig();
+  const { rules, minimumSizes, citations } = config.regulations;
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const categories = useMemo(
-    () => ["All", ...Array.from(new Set(REGULATION_RULES.map((r) => r.category)))],
-    []
+    () => ["All", ...Array.from(new Set(rules.map((r) => r.category)))],
+    [rules]
   );
 
   const visibleRules = useMemo(
     () =>
-      REGULATION_RULES.filter(
+      rules.filter(
         (r) => selectedCategory === "All" || r.category === selectedCategory
       ),
-    [selectedCategory]
+    [rules, selectedCategory]
   );
 
   return (
     <div className="bg-white">
-      <section className="bg-[#061426] py-14 text-white">
+      <section className="py-14 text-white" style={{ backgroundColor: "var(--navy-950)" }}>
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#E8DCC8]">
-            <Scale className="h-4 w-4" /> Official Legal Reference · Audited {LAST_REGULATORY_AUDIT}
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#E8DCC8]">
+              <Scale className="h-4 w-4" /> Official Legal Reference · Audited {LAST_REGULATORY_AUDIT}
+            </div>
+            <Link
+              href="/admin?tab=laws"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-[#E8DCC8] hover:bg-white/20"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" /> Update Laws &amp; Regulations
+            </Link>
           </div>
           <h1 className="mt-2 font-serif text-4xl font-bold sm:text-5xl">
             Tunisian Fishing &amp; Hunting Laws
@@ -71,7 +78,7 @@ export default function RegulationsPage() {
         {/* Rules List */}
         <section className="grid gap-6 md:grid-cols-2">
           {visibleRules.map((rule) => {
-            const citation = OFFICIAL_CITATIONS.find((c) => c.id === rule.citationId);
+            const citation = citations.find((c) => c.id === rule.citationId);
             return (
               <article
                 id={rule.id}
@@ -150,7 +157,7 @@ export default function RegulationsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {MINIMUM_SIZE_RULES.map((row) => (
+                {minimumSizes.map((row) => (
                   <tr key={row.species} className="hover:bg-slate-50">
                     <td className="px-5 py-3.5">
                       <div className="font-semibold text-[#061426]">{row.species}</div>
@@ -179,7 +186,7 @@ export default function RegulationsPage() {
             Official Sources &amp; Citation Registry
           </h2>
           <div className="mt-4 grid gap-4 md:grid-cols-2">
-            {OFFICIAL_CITATIONS.map((cit) => (
+            {citations.map((cit) => (
               <div key={cit.id} className="rounded-xl border border-[#E5D8C2] bg-white p-4 text-xs">
                 <div className="font-semibold text-[#061426]">{cit.title}</div>
                 <div className="mt-1 text-slate-600">{cit.authority}</div>

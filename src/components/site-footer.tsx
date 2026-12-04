@@ -2,43 +2,58 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Anchor, ExternalLink, AlertTriangle, CheckCircle2, X } from "lucide-react";
+import { Anchor, ExternalLink, AlertTriangle, CheckCircle2, SlidersHorizontal, X } from "lucide-react";
 import { LAST_REGULATORY_AUDIT } from "@/data/regulations";
+import { useSiteConfig } from "./site-config-provider";
 
 export function SiteFooter() {
+  const { config } = useSiteConfig();
   const [modalOpen, setModalOpen] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
   return (
-    <footer className="border-t border-white/10 bg-[#061426] text-slate-300">
+    <footer
+      className="border-t border-white/10 text-slate-300"
+      style={{ backgroundColor: "var(--navy-950)" }}
+    >
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           {/* Brand */}
           <div className="space-y-4">
             <Link href="/" className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#0E4D7B] text-[#E8DCC8]">
+              <span
+                className="flex h-9 w-9 items-center justify-center rounded-lg text-[#E8DCC8]"
+                style={{ backgroundColor: "var(--ocean-700)" }}
+              >
                 <Anchor className="h-5 w-5" />
               </span>
               <div>
-                <div className="font-serif text-lg font-bold text-white">TUNIFISH</div>
+                <div className="font-serif text-lg font-bold text-white">{config.brand.title}</div>
                 <div className="text-[11px] uppercase tracking-widest text-[#E8DCC8]/80">
-                  Discover. Explore. Fish Responsibly.
+                  {config.brand.tagline}
                 </div>
               </div>
             </Link>
-            <p className="text-xs leading-relaxed text-slate-400">
-              An independent English-language knowledge platform for marine fishing, freshwater angling, underwater hunting, and legal outdoor stewardship in Tunisia.
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                setSubmitted(false);
-                setModalOpen(true);
-              }}
-              className="inline-flex items-center gap-2 rounded-lg border border-[#E8DCC8]/30 bg-white/5 px-3 py-2 text-xs font-medium text-[#E8DCC8] transition-colors hover:bg-white/10"
-            >
-              Submit a Legal Correction / Source Update
-            </button>
+            <p className="text-xs leading-relaxed text-slate-400">{config.footer.description}</p>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setSubmitted(false);
+                  setModalOpen(true);
+                }}
+                className="inline-flex items-center gap-2 rounded-lg border border-[#E8DCC8]/30 bg-white/5 px-3 py-2 text-xs font-medium text-[#E8DCC8] transition-colors hover:bg-white/10"
+              >
+                Submit a Legal Correction
+              </button>
+              <Link
+                href="/admin"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-white/10"
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5 text-[#E8DCC8]" />
+                Customize Site
+              </Link>
+            </div>
           </div>
 
           {/* Explore */}
@@ -65,6 +80,7 @@ export function SiteFooter() {
               <li><Link href="/equipment" className="hover:text-[#E8DCC8]">Equipment &amp; Gear Catalog</Link></li>
               <li><Link href="/regulations" className="hover:text-[#E8DCC8]">Fishing &amp; Hunting Laws</Link></li>
               <li><Link href="/learn" className="hover:text-[#E8DCC8]">Learning Center</Link></li>
+              <li><Link href="/admin" className="hover:text-[#E8DCC8]">Site Studio / Editor</Link></li>
             </ul>
           </div>
 
@@ -74,26 +90,18 @@ export function SiteFooter() {
               Official Tunisian Authorities
             </h3>
             <ul className="space-y-2 text-xs">
-              <li>
-                <a href="https://www.agriculture.tn/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-[#E8DCC8]">
-                  MARHP / DGPA / DGF <ExternalLink className="h-3 w-3" />
-                </a>
-              </li>
-              <li>
-                <a href="https://www.apal.nat.tn/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-[#E8DCC8]">
-                  APAL (Marine Protected Areas) <ExternalLink className="h-3 w-3" />
-                </a>
-              </li>
-              <li>
-                <a href="https://www.instm.agrinet.tn/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-[#E8DCC8]">
-                  INSTM (Marine Sciences) <ExternalLink className="h-3 w-3" />
-                </a>
-              </li>
-              <li>
-                <a href="https://www.iccat.int/en/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-[#E8DCC8]">
-                  ICCAT (Bluefin Tuna Rules) <ExternalLink className="h-3 w-3" />
-                </a>
-              </li>
+              {config.footer.authorityLinks.map((auth) => (
+                <li key={auth.label}>
+                  <a
+                    href={auth.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 hover:text-[#E8DCC8]"
+                  >
+                    {auth.label} <ExternalLink className="h-3 w-3" />
+                  </a>
+                </li>
+              ))}
             </ul>
           </div>
         </div>
@@ -103,17 +111,19 @@ export function SiteFooter() {
           <div className="flex items-start gap-2.5">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
             <p className="leading-relaxed">
-              <strong className="text-white">Educational &amp; Legal Verification Disclaimer:</strong> TUNIFISH is an independent educational guide, not an official government portal. Regulations, closed seasons, and dam permits are subject to ministerial updates in the Official Gazette (JORT) and regional CRDA / Maritime Guard directives. Items marked{" "}
+              <strong className="text-white">Educational &amp; Legal Verification Disclaimer:</strong>{" "}
+              {config.footer.disclaimer} Items marked{" "}
               <span className="rounded bg-amber-400/20 px-1.5 py-0.5 font-mono text-[10px] text-amber-200">
                 Verification Required
               </span>{" "}
-              must be confirmed locally before departure. Last regulatory audit: <span className="font-mono text-[#E8DCC8]">{LAST_REGULATORY_AUDIT}</span>.
+              must be confirmed locally before departure. Last regulatory audit:{" "}
+              <span className="font-mono text-[#E8DCC8]">{LAST_REGULATORY_AUDIT}</span>.
             </p>
           </div>
         </div>
 
         <div className="mt-8 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-slate-500 sm:flex-row">
-          <p>&copy; 2026 TUNIFISH — Tunisia Fishing &amp; Outdoor Guide.</p>
+          <p>{config.footer.copyright}</p>
           <p>Weather &amp; Marine Telemetry powered by Open-Meteo · Map tiles by OpenStreetMap.</p>
         </div>
       </div>
@@ -152,7 +162,7 @@ export function SiteFooter() {
                   Correction Draft Logged Locally
                 </p>
                 <p className="mt-1 text-xs text-slate-600">
-                  Thank you for helping keep Tunisia&rsquo;s fishing and hunting citations accurate. Please ensure any update references an official MARHP, DGPA, DGF, APAL, or JORT source.
+                  Thank you for helping keep Tunisia&rsquo;s fishing and hunting citations accurate.
                 </p>
                 <button
                   type="button"

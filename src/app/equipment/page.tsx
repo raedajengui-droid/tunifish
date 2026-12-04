@@ -1,42 +1,64 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import Link from "next/link";
 import Image from "next/image";
-import { Wrench, Bookmark, Check, X, Table } from "lucide-react";
-import {
-  EQUIPMENT_CATEGORIES,
-  EQUIPMENT_ITEMS,
-  type EquipmentCategory,
-  type EquipmentItem,
-} from "@/data/equipment";
+import { Wrench, Bookmark, Check, X, Table, SlidersHorizontal } from "lucide-react";
+import { type ManagedEquipmentItem } from "@/data/site-config";
 import { usePlanner } from "@/components/planner-provider";
+import { useSiteConfig } from "@/components/site-config-provider";
 
 export default function EquipmentPage() {
-  const [selectedCategory, setSelectedCategory] = useState<EquipmentCategory | "All">("All");
+  const { config } = useSiteConfig();
+  const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [selectedLevel, setSelectedLevel] = useState<string>("All");
-  const [activeItem, setActiveItem] = useState<EquipmentItem | null>(null);
+  const [activeItem, setActiveItem] = useState<ManagedEquipmentItem | null>(null);
   const { savedGear, toggleGear } = usePlanner();
 
   const filtered = useMemo(() => {
-    return EQUIPMENT_ITEMS.filter(
+    return config.equipmentItems.filter(
       (item) =>
         (selectedCategory === "All" || item.category === selectedCategory) &&
         (selectedLevel === "All" || item.level === selectedLevel)
     );
-  }, [selectedCategory, selectedLevel]);
+  }, [config.equipmentItems, selectedCategory, selectedLevel]);
+
+  const stockBadge = (item: ManagedEquipmentItem) => {
+    if (!item.stockStatus || item.stockStatus === "Not Tracked") return null;
+    const style =
+      item.stockStatus === "In Stock"
+        ? "bg-emerald-50 text-emerald-800 ring-emerald-200"
+        : item.stockStatus === "Low Stock"
+          ? "bg-amber-50 text-amber-900 ring-amber-300"
+          : "bg-red-50 text-red-800 ring-red-200";
+    return (
+      <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold ring-1 ${style}`}>
+        {item.stockStatus}
+        {typeof item.stockCount === "number" ? ` (${item.stockCount})` : ""}
+      </span>
+    );
+  };
 
   return (
     <div className="bg-white">
-      <section className="bg-[#061426] py-14 text-white">
+      <section className="py-14 text-white" style={{ backgroundColor: "var(--navy-950)" }}>
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#E8DCC8]">
-            <Wrench className="h-4 w-4" /> 11 Categories · Technical Specification Guide
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#E8DCC8]">
+              <Wrench className="h-4 w-4" /> {config.equipmentCategories.length} Categories · Technical Specification Guide
+            </div>
+            <Link
+              href="/admin?tab=products"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-[#E8DCC8] hover:bg-white/20"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" /> Manage Products, Categories, Prices &amp; Stock
+            </Link>
           </div>
           <h1 className="mt-2 font-serif text-4xl font-bold sm:text-5xl">
             Fishing Equipment &amp; Gear Catalog
           </h1>
           <p className="mt-3 max-w-3xl text-base text-slate-300">
-            Non-commercial technical reference across 33 items in 11 categories—covering purpose, skill level, pros &amp; cons, maintenance, and side-by-side comparison tables. No fabricated retail prices.
+            Technical reference across {config.equipmentItems.length} items in {config.equipmentCategories.length} categories—covering purpose, skill level, pros &amp; cons, maintenance, and side-by-side comparison tables.
           </p>
         </div>
       </section>
@@ -46,7 +68,7 @@ export default function EquipmentPage() {
         <div className="mb-8 space-y-4 rounded-2xl border border-slate-200 bg-[#FAF7F2] p-5">
           <div>
             <div className="mb-2 text-xs font-bold uppercase tracking-wider text-[#0E4D7B]">
-              Category ({EQUIPMENT_CATEGORIES.length})
+              Category ({config.equipmentCategories.length})
             </div>
             <div className="flex flex-wrap gap-2">
               <button
@@ -58,9 +80,9 @@ export default function EquipmentPage() {
                     : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
                 }`}
               >
-                All Categories ({EQUIPMENT_ITEMS.length})
+                All Categories ({config.equipmentItems.length})
               </button>
-              {EQUIPMENT_CATEGORIES.map((cat) => (
+              {config.equipmentCategories.map((cat) => (
                 <button
                   key={cat}
                   type="button"
@@ -110,6 +132,7 @@ export default function EquipmentPage() {
                   <th className="px-4 py-3 font-semibold">Item</th>
                   <th className="px-4 py-3 font-semibold">Category</th>
                   <th className="px-4 py-3 font-semibold">Level</th>
+                  <th className="px-4 py-3 font-semibold">Price / Stock</th>
                   <th className="px-4 py-3 font-semibold">Recommended Use</th>
                   <th className="px-4 py-3 font-semibold">Action</th>
                 </tr>
@@ -123,6 +146,14 @@ export default function EquipmentPage() {
                       <span className="rounded-full bg-[#0E4D7B]/10 px-2.5 py-0.5 font-semibold text-[#0E4D7B]">
                         {item.level}
                       </span>
+                    </td>
+                    <td className="px-4 py-3 space-x-1.5">
+                      {item.price ? (
+                        <span className="font-mono font-bold text-[#061426]">{item.price}</span>
+                      ) : (
+                        <span className="text-slate-400">Guide only</span>
+                      )}
+                      {stockBadge(item)}
                     </td>
                     <td className="px-4 py-3 text-slate-600 max-w-xs">{item.recommendedUse}</td>
                     <td className="px-4 py-3">
@@ -151,7 +182,7 @@ export default function EquipmentPage() {
                 className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md"
               >
                 <div className="relative h-44 w-full overflow-hidden">
-                  <Image src={item.image} alt={item.name} fill className="object-cover" />
+                  <Image src={item.image || "/images/gear-tackle-flatlay.jpg"} alt={item.name} fill className="object-cover" />
                   <span className="absolute left-3 top-3 rounded-full bg-[#061426]/85 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#E8DCC8]">
                     {item.category}
                   </span>
@@ -161,7 +192,15 @@ export default function EquipmentPage() {
                 </div>
 
                 <div className="flex flex-1 flex-col p-5">
-                  <h2 className="font-serif text-lg font-bold text-[#061426]">{item.name}</h2>
+                  <div className="flex items-start justify-between gap-2">
+                    <h2 className="font-serif text-lg font-bold text-[#061426]">{item.name}</h2>
+                    {item.price && (
+                      <span className="shrink-0 rounded-md bg-[#061426] px-2 py-0.5 font-mono text-xs font-bold text-[#E8DCC8]">
+                        {item.price}
+                      </span>
+                    )}
+                  </div>
+                  {stockBadge(item) && <div className="mt-1.5">{stockBadge(item)}</div>}
                   <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{item.description}</p>
 
                   <div className="mt-4 grid grid-cols-2 gap-2 rounded-xl bg-[#FAF7F2] p-3 text-[11px]">
@@ -237,6 +276,8 @@ export default function EquipmentPage() {
               <div className="rounded-xl bg-[#FAF7F2] p-4">
                 <p><strong>Purpose:</strong> {activeItem.purpose}</p>
                 <p className="mt-1"><strong>Recommended Use:</strong> {activeItem.recommendedUse}</p>
+                {activeItem.price && <p className="mt-1"><strong>Price:</strong> {activeItem.price}</p>}
+                {stockBadge(activeItem) && <div className="mt-2">{stockBadge(activeItem)}</div>}
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4">

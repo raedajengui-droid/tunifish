@@ -10,47 +10,17 @@ import {
   Compass,
   Menu,
   Search,
+  SlidersHorizontal,
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { usePlanner } from "./planner-provider";
-
-interface NavItem {
-  label: string;
-  href?: string;
-  children?: { label: string; href: string; desc: string }[];
-}
-
-const NAV_ITEMS: NavItem[] = [
-  {
-    label: "Fishing",
-    children: [
-      { label: "Sea Fishing Guide", href: "/fishing/sea", desc: "9 marine techniques from shore to deep-sea" },
-      { label: "Freshwater Fishing", href: "/fishing/freshwater", desc: "Rivers, lakes, reservoirs, carp & predators" },
-    ],
-  },
-  {
-    label: "Destinations",
-    children: [
-      { label: "Interactive Tunisia Map", href: "/locations", desc: "Coastal hubs, reservoirs & protected zones" },
-      { label: "Weather & Sea Conditions", href: "/conditions", desc: "Live Open-Meteo wind, waves & moon phase" },
-    ],
-  },
-  {
-    label: "Calendar & Species",
-    children: [
-      { label: "Seasonal Calendar", href: "/calendar", desc: "Monthly fishing, spearfishing & hunting windows" },
-      { label: "Species Encyclopedia", href: "/species", desc: "18 Mediterranean & freshwater fish profiles" },
-    ],
-  },
-  { label: "Equipment", href: "/equipment" },
-  { label: "Laws & Hunting", href: "/regulations" },
-  { label: "Learn", href: "/learn" },
-];
+import { useSiteConfig } from "./site-config-provider";
 
 export function SiteHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
   const pathname = usePathname();
   const { totalSaved, setDrawerOpen } = usePlanner();
+  const { config } = useSiteConfig();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
 
@@ -60,30 +30,39 @@ export function SiteHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-[#061426]/95 text-white backdrop-blur-md">
+    <header
+      className="sticky top-0 z-40 border-b border-white/10 text-white backdrop-blur-md"
+      style={{ backgroundColor: "color-mix(in srgb, var(--navy-950) 95%, transparent)" }}
+    >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Brand */}
-        <Link href="/" className="flex items-center gap-2.5 group">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#0E4D7B] text-[#E8DCC8] ring-1 ring-white/15 transition-transform group-hover:scale-105">
+        <Link href="/" onClick={closeMenus} className="flex items-center gap-2.5 group">
+          <span
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-[var(--sand-200)] ring-1 ring-white/15 transition-transform group-hover:scale-105"
+            style={{ backgroundColor: "var(--ocean-700)" }}
+          >
             <Anchor className="h-5 w-5" />
           </span>
           <div className="leading-tight">
-            <span className="font-serif text-lg font-bold tracking-wide text-white">TUNIFISH</span>
+            <span className="font-serif text-lg font-bold tracking-wide text-white">
+              {config.brand.title}
+            </span>
             <span className="hidden sm:block text-[10px] uppercase tracking-[0.18em] text-[#E8DCC8]/80">
-              Tunisia Outdoor Guide
+              {config.brand.subtitle}
             </span>
           </div>
         </Link>
 
-        {/* Desktop 6-item Grouped Navigation */}
+        {/* Desktop Grouped Navigation */}
         <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-1">
-          {NAV_ITEMS.map((item) => {
+          {config.navigation.map((item) => {
             if (item.href) {
               const active = pathname.startsWith(item.href);
               return (
                 <Link
                   key={item.label}
                   href={item.href}
+                  onClick={closeMenus}
                   className={cn(
                     "rounded-md px-3 py-2 text-sm font-medium transition-colors",
                     active
@@ -118,7 +97,9 @@ export function SiteHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
                   )}
                 >
                   {item.label}
-                  <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", isOpen && "rotate-180")} />
+                  <ChevronDown
+                    className={cn("h-3.5 w-3.5 transition-transform", isOpen && "rotate-180")}
+                  />
                 </button>
 
                 {isOpen && item.children && (
@@ -161,10 +142,27 @@ export function SiteHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
             </kbd>
           </button>
 
+          <Link
+            href="/admin"
+            onClick={closeMenus}
+            className={cn(
+              "flex items-center gap-1.5 rounded-lg border border-white/15 px-2.5 py-1.5 text-xs font-semibold transition-colors",
+              pathname.startsWith("/admin")
+                ? "bg-[#E8DCC8] text-[#061426]"
+                : "bg-white/5 text-[#E8DCC8] hover:bg-white/15"
+            )}
+            aria-label="Customize Site"
+            title="Customize Site Content, Products, Theme & Laws"
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5" />
+            <span className="hidden xl:inline">Customize</span>
+          </Link>
+
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
-            className="relative flex items-center gap-1.5 rounded-lg bg-[#0E4D7B] px-3 py-1.5 text-xs font-semibold text-white ring-1 ring-white/15 transition-colors hover:bg-[#16689E]"
+            className="relative flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-white ring-1 ring-white/15 transition-colors hover:opacity-90"
+            style={{ backgroundColor: "var(--ocean-700)" }}
             aria-label="Open Saved Spots & Trip Checklist"
           >
             <Bookmark className="h-3.5 w-3.5 text-[#E8DCC8]" />
@@ -189,9 +187,12 @@ export function SiteHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="border-t border-white/10 bg-[#061426] px-4 py-4 lg:hidden">
+        <div
+          className="border-t border-white/10 px-4 py-4 lg:hidden"
+          style={{ backgroundColor: "var(--navy-950)" }}
+        >
           <div className="space-y-3">
-            {NAV_ITEMS.map((item) =>
+            {config.navigation.map((item) =>
               item.href ? (
                 <Link
                   key={item.label}
@@ -220,6 +221,14 @@ export function SiteHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
                 </div>
               )
             )}
+            <Link
+              href="/admin"
+              onClick={closeMenus}
+              className="flex items-center gap-2 rounded-lg border border-[#E8DCC8]/30 px-3 py-2 text-sm font-semibold text-[#E8DCC8] hover:bg-white/10"
+            >
+              <SlidersHorizontal className="h-4 w-4" />
+              Site Studio / Customize
+            </Link>
           </div>
         </div>
       )}
