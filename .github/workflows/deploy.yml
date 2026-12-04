@@ -28,6 +28,8 @@ jobs:
       - name: Install dependencies
         run: npm install
       - name: Build static site
+        env:
+          NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
         run: npm run build
       - name: Setup Pages
         uses: actions/configure-pages@v5
