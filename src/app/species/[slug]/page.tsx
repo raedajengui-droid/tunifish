@@ -56,7 +56,13 @@ export default async function SpeciesDetailPage({
       </section>
 
       <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8 space-y-8">
-        <FishIllustration accentColor={sp.accentColor} habitat={sp.habitat} name={sp.commonName} />
+        <FishIllustration
+          accentColor={sp.accentColor}
+          habitat={sp.habitat}
+          name={sp.commonName}
+          image={sp.image}
+          slug={sp.slug}
+        />
 
         {/* Legal Size & Conservation */}
         <section className="rounded-2xl border border-slate-200 bg-[#FAF7F2] p-6">

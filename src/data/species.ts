@@ -9,6 +9,7 @@ export interface FishSpecies {
   localNames: string;
   habitat: HabitatType;
   family: string;
+  image?: string;
   conservationStatus: string;
   minimumLegalSize: string;
   legalVerification: VerificationStatus;

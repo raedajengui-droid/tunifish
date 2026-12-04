@@ -196,7 +196,10 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
     stockCount: undefined,
     stockStatus: "Not Tracked",
   })),
-  species: SPECIES_LIST,
+  species: SPECIES_LIST.map((s) => ({
+    ...s,
+    image: s.image || `/images/species/${s.slug}.jpg`,
+  })),
   regulations: {
     rules: REGULATION_RULES,
     minimumSizes: MINIMUM_SIZE_RULES,

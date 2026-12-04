@@ -95,6 +95,8 @@ export default function SpeciesPage() {
                   accentColor={sp.accentColor}
                   habitat={sp.habitat}
                   name={sp.commonName}
+                  image={sp.image}
+                  slug={sp.slug}
                 />
 
                 <div className="mt-4 flex-1">
